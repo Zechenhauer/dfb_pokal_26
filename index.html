@@ -102,9 +102,37 @@
         .match-timeline-axis { position: absolute; top: 44px; left: 15px; right: 15px; height: 2px; background: var(--border-color); z-index: 1; }
         .match-timeline-nodes { display: flex; gap: 18px; position: relative; z-index: 2; padding: 0 5px; width: max-content; align-items: flex-start; }
         .match-timeline-node { display: flex; flex-direction: column; align-items: center; text-align: center; width: 84px; flex-shrink: 0; }
-        .match-timeline-node.is-goal .match-timeline-player-img { border: 2px solid var(--accent-color); box-shadow: 0 0 10px rgba(212, 175, 55, 0.6); }
-        .match-timeline-node.is-goal .match-timeline-badge-mini { background: var(--accent-color); color: #000; font-weight: bold; font-size: 0.65rem; width: auto; padding: 0 6px; border-radius: 10px; bottom: -4px; right: -12px; box-shadow: 0 0 6px rgba(212, 175, 55, 0.8); white-space: nowrap; }
-        .match-timeline-node.is-goal .match-timeline-player { color: var(--accent-color); text-shadow: 0 0 4px rgba(212, 175, 55, 0.3); }
+
+        /* Tore klar grün hervorheben, Karten dezent trennen */
+        .match-timeline-node.is-goal .match-timeline-player-img {
+            border: 2px solid #00ff87;
+            box-shadow: 0 0 12px rgba(0, 255, 135, 0.55);
+        }
+        .match-timeline-node.is-goal .match-timeline-badge-mini {
+            background: #00ff87;
+            color: #051b11;
+            border-color: #00ff87;
+            font-weight: 800;
+            font-size: 0.65rem;
+            width: auto;
+            padding: 0 6px;
+            border-radius: 10px;
+            bottom: -4px;
+            right: -12px;
+            box-shadow: 0 0 8px rgba(0, 255, 135, 0.75);
+            white-space: nowrap;
+        }
+        .match-timeline-node.is-goal .match-timeline-player {
+            color: #00ff87;
+        }
+        .match-timeline-node.is-card-yellow .match-timeline-player-img {
+            border-color: #e3b341;
+        }
+        .match-timeline-node.is-card-red .match-timeline-player-img,
+        .match-timeline-node.is-card-yr .match-timeline-player-img {
+            border-color: #ff4d4d;
+        }
+
         .match-timeline-avatar-container { position: relative; width: 32px; height: 32px; margin-bottom: 4px; z-index: 3; }
         .match-timeline-player-img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color); background: #21262d; }
         .match-timeline-badge-mini { position: absolute; bottom: -2px; right: -2px; background: #0f1115; border: 1px solid var(--border-color); border-radius: 50%; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; font-size: 0.55rem; }
@@ -1414,19 +1442,24 @@
                             relevantTimelineEvents.forEach(ev => {
                                 let isGoal = ev.type === 'Goal';
                                 let icon = '⚽';
+                                let nodeClass = '';
 
                                 if (isGoal) {
                                     if (ev.team.id === home.id) tH++; else tA++;
                                     icon = `⚽ ${tH}:${tA}`;
+                                    nodeClass = 'is-goal';
                                 } else if (ev.type === 'Card') {
                                     let detail = (ev.detail || '').toLowerCase();
                                     let comments = (ev.comments || '').toLowerCase();
                                     if (detail.includes('second yellow') || detail.includes('yellow/red') || detail.includes('yellowred') || (detail.includes('red') && detail.includes('yellow')) || comments.includes('yellow/red')) {
                                         icon = '🟨🟥';
+                                        nodeClass = 'is-card-yr';
                                     } else if (detail.includes('red') || comments.includes('red card')) {
                                         icon = '🟥';
+                                        nodeClass = 'is-card-red';
                                     } else {
                                         icon = '🟨';
+                                        nodeClass = 'is-card-yellow';
                                     }
                                 }
 
@@ -1442,11 +1475,11 @@
                                 let teamNameShort = isHomeEv ? home.name : away.name;
 
                                 matchTimelineHtml += `
-                                    <div class="match-timeline-node ${isGoal ? 'is-goal' : ''}">
+                                    <div class="match-timeline-node ${nodeClass}">
                                         <div class="match-timeline-minute">${ev.time.elapsed}'</div>
                                         <div class="match-timeline-avatar-container">
                                             <img src="${photoUrl || 'https://via.placeholder.com/32'}" class="match-timeline-player-img player-img-${playerId}" alt="${playerName}">
-                                            <div class="match-timeline-badge-mini" title="${isGoal ? 'Torstand: ' + tH + ':' + tA : 'Aktion'}">${icon}</div>
+                                            <div class="match-timeline-badge-mini" title="${isGoal ? 'Torstand: ' + tH + ':' + tA : 'Karte'}">${icon}</div>
                                         </div>
                                         <div class="match-timeline-player" title="${playerName}">${playerName}</div>
                                         <div class="match-timeline-team">
